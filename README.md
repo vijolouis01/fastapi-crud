@@ -1,37 +1,50 @@
-import os
-import subprocess
-import sys
+# FastAPI CRUD
 
+A small CRUD API for managing users, built with FastAPI, SQLAlchemy, async PostgreSQL, and Pydantic.
 
-def _base_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env.setdefault("HOST", "0.0.0.0")
-    env.setdefault("PORT", "8000")
-    return env
+## Requirements
 
+- Python 3.10+
+- PostgreSQL
+- [`uv`](https://docs.astral.sh/uv/) (recommended)
 
-def dev() -> None:
-    env = _base_env()
-    subprocess.run([sys.executable, "-m", "fastapi", "dev", "main.py"], env=env, check=False)
+## Setup
 
+```bash
+cp .env.example .env
+```
 
-def pro() -> None:
-    env = _base_env()
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "uvicorn",
-            "main:app",
-            "--host",
-            env["HOST"],
-            "--port",
-            env["PORT"],
-        ],
-        env=env,
-        check=False,
-    )
+Update `DATABASE_URL` in `.env` if needed:
 
+```dotenv
+DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/fastapi_crud
+```
 
-if __name__ == "__main__":
-    dev()
+Install dependencies and start the development server:
+
+```bash
+uv sync
+uv run dev
+```
+
+The API is available at <http://localhost:8000>, and interactive documentation at:
+
+- Swagger UI: <http://localhost:8000/docs>
+- ReDoc: <http://localhost:8000/redoc>
+
+## Production
+
+```bash
+uv run pro
+```
+
+## API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | Health check |
+| `POST` | `/users/` | Create a user |
+| `GET` | `/users/` | List users with `skip` and `limit` |
+| `GET` | `/users/{user_id}` | Get a user |
+| `PUT` | `/users/{user_id}` | Replace a user's name and email |
+| `DELETE` | `/users/{user_id}` | Delete a user |

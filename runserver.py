@@ -1,41 +1,33 @@
-import os
+"""Command-line server helpers."""
+
+import argparse
 import subprocess
 import sys
 
 
-def _base_env() -> dict[str, str]:
-    env = os.environ.copy()
-    env.setdefault("HOST", "0.0.0.0")
-    env.setdefault("PORT", "8000")
-    return env
-
-
 def dev() -> None:
-    env = _base_env()
+    """Start the FastAPI development server."""
     subprocess.run(
         [sys.executable, "-m", "fastapi", "dev", "main.py"],
-        env=env,
-        check=False,
+        check=True,
     )
 
 
 def pro() -> None:
-    env = _base_env()
+    """Start the Uvicorn production server."""
     subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "uvicorn",
-            "main:app",
-            "--host",
-            env["HOST"],
-            "--port",
-            env["PORT"],
-        ],
-        env=env,
-        check=False,
+        [sys.executable, "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"],
+        check=True,
     )
 
 
+def main() -> None:
+    """Provide a direct Python entry point."""
+    parser = argparse.ArgumentParser(description="Run the FastAPI CRUD server")
+    parser.add_argument("mode", nargs="?", choices=("dev", "pro"), default="dev")
+    args = parser.parse_args()
+    dev() if args.mode == "dev" else pro()
+
+
 if __name__ == "__main__":
-    dev()
+    main()
